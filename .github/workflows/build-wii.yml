@@ -1,3 +1,4 @@
+yaml
 name: Build Wii DOL and IRDB
 
 on:
@@ -16,6 +17,17 @@ jobs:
         uses: actions/checkout@v5
         with:
           submodules: recursive
+
+      - name: Alias 'py' to 'python3' and polyfill SDL_strtokr
+        run: |
+          ln -sf "$(which python3)" /usr/local/bin/py
+          cat << 'EOF' >> source/posix_stubs.c
+
+          #include <string.h>
+          char *SDL_strtokr(char *s1, const char *s2, char **saveptr) {
+              return strtok_r(s1, s2, saveptr);
+          }
+          EOF
 
       - name: Add Dyson HP04 IR file and generate lightweight IRDB index
         run: |
@@ -113,7 +125,7 @@ jobs:
           make -C build
           /opt/devkitpro/tools/bin/elf2dol bin/WiiIR.elf bin/WiiIR.dol
           cp bin/WiiIR.dol release_bundle/boot.dol
-          
+
       - name: Upload compiled DOL and IRDB artifact
         uses: actions/upload-artifact@v5
         with:
