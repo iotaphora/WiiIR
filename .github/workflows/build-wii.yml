@@ -3,7 +3,7 @@ name: Build Wii DOL
 on:
   push:
     branches: [ main ]
-  workflow_dispatch: # Adds a manual "Run workflow" button in the Actions tab
+  workflow_dispatch:
 
 jobs:
   build:
@@ -16,16 +16,20 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          
+
       - name: Check build instructions and prepare data files
         run: |
           cat BUILDING.md || true
           mkdir -p data
           [ -f data/CREDITS.txt ] || echo "WiiIR" > data/CREDITS.txt
-          
+
       - name: Compile Wii DOL
         run: |
-          make
+          if [ -f CMakeLists.txt ] && grep -qi "wii" CMakeLists.txt; then
+            powerpc-eabi-cmake -B build && make -C build
+          else
+            make
+          fi
 
       - name: Upload compiled DOL artifact
         uses: actions/upload-artifact@v4
