@@ -17,10 +17,6 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install extra devkitPro packages (if needed)
-        run: |
-          dkp-pacman -Syu --noconfirm
-
       - name: Compile Wii DOL
         run: |
           make
