@@ -115,12 +115,12 @@ jobs:
 
       - name: Configure, compile, and convert ELF to DOL
         run: |
-          mkdir -p build
+          mkdir -p build release_bundle
           /opt/devkitpro/portlibs/wii/bin/powerpc-eabi-cmake -S . -B build
           make -C build
           /opt/devkitpro/tools/bin/elf2dol bin/WiiIR.elf bin/WiiIR.dol
           cp bin/WiiIR.dol release_bundle/boot.dol
-
+          
       - name: Upload compiled DOL and IRDB artifact
         uses: actions/upload-artifact@v5
         with:
