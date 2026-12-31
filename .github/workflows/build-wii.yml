@@ -16,7 +16,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-
+          
+      - name: Check build instructions and prepare data files
+        run: |
+          cat BUILDING.md || true
+          mkdir -p data
+          [ -f data/CREDITS.txt ] || echo "WiiIR" > data/CREDITS.txt
+          
       - name: Compile Wii DOL
         run: |
           make
