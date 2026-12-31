@@ -28,10 +28,11 @@ jobs:
           }
           EOF
 
-      - name: Add Dyson HP04 IR file and generate lightweight IRDB index
+      - name: Add Dyson HP04 and Samsung TV IR files and generate database.xml
         run: |
           rm -rf irdb/Flipper-IRDB/*
-          mkdir -p irdb/Flipper-IRDB/Fans/Dyson release_bundle/irdb
+          mkdir -p irdb/Flipper-IRDB/Fans/Dyson irdb/Flipper-IRDB/TVs/Samsung release_bundle
+
           cat << 'EOF' > irdb/Flipper-IRDB/Fans/Dyson/Dyson_HP04.ir
           Filetype: IR signals file
           Version: 1
@@ -110,12 +111,176 @@ jobs:
           duty_cycle: 0.330000
           data: 2216 746 724 743 726 741 749 718 751 715 754 1445 744 723 747 721 728 738 721 1452 747 1452 747 719 750 716 753 1445 754 713 746 747 722 744 726 740 729 1443 756 711 748 745 724 743 747 51557 2198 710 749 1449 750 50973 2197 738 752 1447 721 50970 2223 713 746 1452 747 50936 2194 716 753 1444 755
           EOF
+
+          cat << 'EOF' > irdb/Flipper-IRDB/TVs/Samsung/Samsung_TV.ir
+          Filetype: IR signals file
+          Version: 1
+          # 
+          name: Power
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 02 00 00 00
+          # 
+          name: Up
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 60 00 00 00
+          # 
+          name: Down
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 61 00 00 00
+          # 
+          name: Left
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 65 00 00 00
+          # 
+          name: Right
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 62 00 00 00
+          # 
+          name: Select
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 68 00 00 00
+          # 
+          name: Menu
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 1A 00 00 00
+          # 
+          name: Source
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 01 00 00 00
+          # 
+          name: Return
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 58 00 00 00
+          # 
+          name: Exit
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 2D 00 00 00
+          # 
+          name: Vol_up
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 07 00 00 00
+          # 
+          name: Vol_dn
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0B 00 00 00
+          # 
+          name: Ch_next
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 10 00 00 00
+          # 
+          name: Ch_prev
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 10 00 00 00
+          # 
+          name: Mute
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0F 00 00 00
+          # 
+          name: Smarthub
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 79 00 00 00
+          # 
+          name: Info
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 1F 00 00 00
+          # 
+          name: 0
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 11 00 00 00
+          # 
+          name: 1
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 04 00 00 00
+          # 
+          name: 2
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 05 00 00 00
+          # 
+          name: 3
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 06 00 00 00
+          # 
+          name: 4
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 08 00 00 00
+          # 
+          name: 5
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 09 00 00 00
+          # 
+          name: 6
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0A 00 00 00
+          # 
+          name: 7
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0C 00 00 00
+          # 
+          name: 8
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0D 00 00 00
+          # 
+          name: 9
+          type: parsed
+          protocol: Samsung32
+          address: 07 00 00 00
+          command: 0E 00 00 00
+          EOF
+
           (cd irdb && python3 make.py)
-          cp -r irdb/* release_bundle/irdb/
-          echo "=== GENERATED IRDB FILES ==="
-          ls -lh release_bundle/irdb/
-          echo "=== SOURCE IRDB.CPP ==="
-          cat source/irdb.cpp
+          cp irdb/IRDB.xml release_bundle/database.xml
 
       - name: Configure, compile, and convert ELF to DOL
         run: |
@@ -125,7 +290,7 @@ jobs:
           /opt/devkitpro/tools/bin/elf2dol bin/WiiIR.elf bin/WiiIR.dol
           cp bin/WiiIR.dol release_bundle/boot.dol
 
-      - name: Upload compiled DOL and IRDB artifact
+      - name: Upload compiled DOL and database.xml artifact
         uses: actions/upload-artifact@v5
         with:
           name: WiiIR-bundle
