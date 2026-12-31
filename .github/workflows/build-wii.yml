@@ -17,8 +17,9 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Add Dyson HP04 IR file and generate IRDB index
+      - name: Add Dyson HP04 IR file and generate lightweight IRDB index
         run: |
+          rm -rf irdb/Flipper-IRDB/*
           mkdir -p irdb/Flipper-IRDB/Fans/Dyson release_bundle/irdb
           cat << 'EOF' > irdb/Flipper-IRDB/Fans/Dyson/Dyson_HP04.ir
           Filetype: IR signals file
@@ -100,18 +101,10 @@ jobs:
           EOF
           (cd irdb && python3 make.py)
           cp -r irdb/* release_bundle/irdb/
-          find release_bundle -maxdepth 3
-          
-      - name: Alias 'py' to 'python3' and polyfill SDL_strtokr
-        run: |
-          ln -sf "$(which python3)" /usr/local/bin/py
-          cat << 'EOF' >> source/posix_stubs.c
-
-          #include <string.h>
-          char *SDL_strtokr(char *s1, const char *s2, char **saveptr) {
-              return strtok_r(s1, s2, saveptr);
-          }
-          EOF
+          echo "=== GENERATED IRDB FILES ==="
+          ls -lh release_bundle/irdb/
+          echo "=== SOURCE IRDB.CPP ==="
+          cat source/irdb.cpp
 
       - name: Configure, compile, and convert ELF to DOL
         run: |
