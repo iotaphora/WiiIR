@@ -17,11 +17,15 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Alias Windows 'py' launcher to Linux 'python3'
+        run: |
+          ln -sf "$(which python3)" /usr/local/bin/py
+
       - name: Configure and compile Wii DOL with CMake
         run: |
           mkdir -p build
           /opt/devkitpro/portlibs/wii/bin/powerpc-eabi-cmake -S . -B build
-          make -C build -j$(nproc)
+          make -C build
 
       - name: Upload compiled DOL artifact
         uses: actions/upload-artifact@v4
