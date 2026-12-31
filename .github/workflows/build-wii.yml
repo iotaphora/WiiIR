@@ -17,19 +17,11 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Inspect Makefile and BUILDING.md
+      - name: Configure and compile Wii DOL with CMake
         run: |
-          cat BUILDING.md || true
-          head -n 60 Makefile
-          ls -la tools/ irdb/ data/ || true
-
-      - name: Create placeholder CREDITS.txt and compile
-        run: |
-          echo "WiiIR" > CREDITS.txt
-          mkdir -p data irdb
-          echo "WiiIR" > data/CREDITS.txt
-          echo "WiiIR" > irdb/CREDITS.txt
-          make
+          mkdir -p build
+          /opt/devkitpro/portlibs/wii/bin/powerpc-eabi-cmake -S . -B build
+          make -C build -j$(nproc)
 
       - name: Upload compiled DOL artifact
         uses: actions/upload-artifact@v4
@@ -38,3 +30,4 @@ jobs:
           path: |
             *.dol
             build/*.dol
+            build/**/*.dol
