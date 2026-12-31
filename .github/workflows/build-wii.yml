@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout repository and submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -28,18 +28,15 @@ jobs:
           }
           EOF
 
-      - name: Configure and compile Wii DOL with CMake
+      - name: Configure, compile, and convert ELF to DOL
         run: |
           mkdir -p build
           /opt/devkitpro/portlibs/wii/bin/powerpc-eabi-cmake -S . -B build
           make -C build
+          /opt/devkitpro/tools/bin/elf2dol bin/WiiIR.elf bin/WiiIR.dol
 
       - name: Upload compiled DOL artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: WiiIR-dol
-          path: |
-            *.dol
-            bin/*.dol
-            build/*.dol
-            build/**/*.dol
+          path: bin/WiiIR.dol
