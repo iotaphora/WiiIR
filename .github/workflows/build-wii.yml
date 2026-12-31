@@ -17,9 +17,16 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Alias Windows 'py' launcher to Linux 'python3'
+      - name: Alias 'py' to 'python3' and polyfill SDL_strtokr
         run: |
           ln -sf "$(which python3)" /usr/local/bin/py
+          cat << 'EOF' >> source/posix_stubs.c
+
+          #include <string.h>
+          char *SDL_strtokr(char *s1, const char *s2, char **saveptr) {
+              return strtok_r(s1, s2, saveptr);
+          }
+          EOF
 
       - name: Configure and compile Wii DOL with CMake
         run: |
@@ -33,5 +40,6 @@ jobs:
           name: WiiIR-dol
           path: |
             *.dol
+            bin/*.dol
             build/*.dol
             build/**/*.dol
