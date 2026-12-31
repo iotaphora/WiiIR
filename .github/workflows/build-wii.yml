@@ -17,21 +17,20 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Prepare data files and inspect layout
+      - name: Inspect Makefile and BUILDING.md
         run: |
-          ls -la
-          ls -la data/ || true
-          mkdir -p data
-          [ -f data/CREDITS.txt ] || echo "WiiIR" > data/CREDITS.txt
+          cat BUILDING.md || true
+          head -n 60 Makefile
+          ls -la tools/ irdb/ data/ || true
 
-      - name: Compile Wii DOL
+      - name: Create placeholder CREDITS.txt and compile
         run: |
-          if [ -f CMakeLists.txt ] && grep -qi "wii" CMakeLists.txt; then
-            powerpc-eabi-cmake -B build && make -C build
-          else
-            make
-          fi
-          
+          echo "WiiIR" > CREDITS.txt
+          mkdir -p data irdb
+          echo "WiiIR" > data/CREDITS.txt
+          echo "WiiIR" > irdb/CREDITS.txt
+          make
+
       - name: Upload compiled DOL artifact
         uses: actions/upload-artifact@v4
         with:
